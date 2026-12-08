@@ -4,61 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Impressão de fotos com corte</title>
-<meta name="claude:search" content="Ferramenta para montar fotos em folhas de impressão caseira. Você envia as fotos, escolhe o tamanho (3x4, 10x15, 13x18 e outros) e o papel, e ela encaixa tudo na folha com marcas e linhas de corte para cortar depois de laminar. Gera um PDF pronto para imprimir. Parece uma mesa de corte verde quadriculada com folhas brancas por cima.">
+<meta name="claude:search" content="Ferramenta para montar fotos em folhas de impressão caseira. Você envia as fotos, escolhe o tamanho (3x4, 10x15, 13x18 e outros) e o papel, e ela encaixa tudo na folha com marcas e linhas de corte para cortar depois de laminar. Gera um PDF pronto para imprimir. No estilo quinqui: as folhas aparecem penduradas numa parede amarelo-manteiga, com títulos em serifa e botões em pílula.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: oficina de fotos caseira, prática e calma
-   IDEA: a mesa de corte (base verde quadriculada) com as folhas impressas por cima
-   PICTURE: as próprias folhas, em escala, com fotos e facas de corte
-   COLOUR and TYPE: verde-mesa, papel branco, magenta de registro; Archivo
-   LAYOUT: ajustes à esquerda, mesa com folhas à direita; no celular empilha */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#121514);--panel:light-dark(#fff,#1a1e1c);--ink:light-dark(#17201b,#e8ece9);--mute:light-dark(#5b6660,#9ba59f);--line:light-dark(#dce1dd,#2d3430);--mat:light-dark(#22533f,#163a2c);--grid:rgba(255,255,255,.09);--acc:#d4146a;--acc2:light-dark(#fbe3ee,#3d1529)}
+/* quinqui · print — design system quinqui (01/12/2026)
+   Parede manteiga onde as folhas se penduram; interface em papel, tinta e grafite.
+   Reta (campos, cartões, parede); pílula só em botões e escolhas.
+   Sem sombra na interface: só a sombra-quadro nas folhas.
+   Instrument Serif nos títulos e números, Jost no resto. */
+:root{color-scheme:light dark;--manteiga:#F3E6A0;--manteiga-funda:#E9D778;--tinta:#1E1C19;--papel:#FBFAF5;--grafite:#6F6A62;--em-manteiga:#1E1C19;--em-manteiga-suave:#4B463E;
+--fundo:light-dark(#FBFAF5,#1E1C19);--texto:light-dark(#1E1C19,#FBFAF5);--texto-suave:light-dark(#6F6A62,#C9C3B6);--superficie:light-dark(#FFFFFF,#26231F);--linha:light-dark(#E7E3D8,#3A362F);--linha-suave:light-dark(#F0EDE4,#2E2B26);--linha-campo:light-dark(#CFCABD,#5A554D);--foco:light-dark(#1E1C19,#FBFAF5);--pri:light-dark(#1E1C19,#FBFAF5);--pri-ink:light-dark(#FBFAF5,#1E1C19);
+--erro-fundo:#FBE9E4;--erro-texto:#7A2414;--sombra-quadro:0 1px 1px rgba(30,28,25,.08),0 30px 46px -26px rgba(74,62,14,.55);--serif:"Instrument Serif","Times New Roman",serif;--sans:Jost,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--fundo);color:var(--texto);font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--foco);outline-offset:3px}
+.eyebrow{font:500 12px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--texto-suave)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--panel)}
-h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1;font-weight:700;text-wrap:balance}
-h1 small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:4px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
-.btn:hover{border-color:var(--mute)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.pri:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.5;cursor:wait}
-.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.stat{color:var(--mute);font-size:14px;white-space:nowrap}
+header{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding:18px clamp(20px,5vw,72px);border-bottom:1px solid var(--linha)}
+.brand{display:flex;align-items:baseline;gap:12px}
+.logo{font:400 34px/1 var(--serif);letter-spacing:-.02em}
+h1{margin:0;font:400 clamp(32px,4vw,52px)/1 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:italic}
+.lede{margin:8px 0 0;color:var(--texto-suave);font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 16px/1 var(--sans);min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto);cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--texto)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.pri:hover{opacity:.88}
+.btn.mant{background:var(--manteiga);border-color:var(--manteiga);color:var(--em-manteiga)}
+.btn.mant:hover{background:var(--manteiga-funda);border-color:var(--manteiga-funda)}
+.btn:disabled{opacity:.4;cursor:wait}
+.stat{color:var(--texto-suave);font-size:14px;white-space:nowrap}
+.top{padding:28px clamp(20px,5vw,72px) 8px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
 </style>
 <header>
-  <h1>Fotos prontas para imprimir e cortar<small>Envie as fotos, escolha o tamanho e baixe o PDF com as facas de corte.</small></h1>
+  <div class="brand"><span class="logo">quinqui</span><span class="eyebrow">print</span></div>
   <div class="acts">
     <span class="stat" id="stat"></span>
     <button class="btn" id="bPrint" type="button" title="O PDF abre já com a janela de impressão">Imprimir</button>
     <button class="btn pri" id="bPdf" type="button">Salvar PDF</button>
   </div>
 </header>
+<div class="top">
+  <div><p class="eyebrow" style="margin:0 0 10px">Para imprimir</p><h1>Fotos prontas para <em>cortar</em></h1><p class="lede">Você sobe as fotos, a folha se monta sozinha com as marcas de corte.</p></div>
+</div>
 
 <style>
-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);min-height:calc(100vh - 90px)}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 20px 40px}
-fieldset{border:0;margin:0 0 18px;padding:0}
-legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
-label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
-select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:36px;margin:2px 0;cursor:pointer}
-.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
-.hint{font-size:13px;color:var(--mute);margin:6px 0 0;line-height:1.45}
-.tip{background:var(--acc2);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
-.tip b{display:block;margin-bottom:2px}
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 clamp(20px,3vw,40px);padding:16px clamp(20px,5vw,72px) 72px;max-width:1500px;margin:0 auto}
+aside{padding:4px 0 0}
+fieldset{border:0;border-top:1px solid var(--linha);margin:0;padding:18px 0 22px}
+fieldset:first-child{border-top:0;padding-top:0}
+legend{font:400 26px/1.1 var(--serif);padding:0;margin-bottom:10px;float:left;width:100%}
+legend+*{clear:both}
+label{display:block;font:500 15px/1.3 var(--sans);margin:12px 0 6px}
+select,input[type=number]{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--linha-campo);border-radius:0;background:var(--superficie);font-size:16px}
+select:focus,input[type=number]:focus{outline:none;border-color:var(--texto);box-shadow:0 0 0 1px var(--texto)}
+input:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:10px;align-items:center;font:400 15px/1.35 var(--sans);min-height:40px;margin:2px 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--tinta);flex:none}
+.hint{font-size:13px;color:var(--texto-suave);margin:8px 0 0;line-height:1.45}
+.tip{background:var(--manteiga);color:var(--em-manteiga);padding:18px 20px;font-size:14px;line-height:1.5}
+.tip b{display:block;font:400 22px/1.1 var(--serif);margin-bottom:6px}
 [hidden]{display:none!important}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-top:1px solid var(--line);order:2}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{order:2;margin-top:32px}}
 </style>
 <main>
 <aside id="cfg">
@@ -117,30 +133,30 @@ select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;border:1px
     <label class="chk"><input type="checkbox" id="ruler" checked> Régua de 5 cm e legenda</label>
     <label class="chk"><input type="checkbox" id="fill"> Completar a última folha repetindo fotos</label>
   </fieldset>
-  <div class="tip"><b>Laminar sem descolar</b>Se cortar a folha inteira depois de laminar, a borda do papel fica exposta. Para borda selada: imprima, corte, coloque as fotos na bolsa com 4–5 mm entre elas, lamine e corte de novo deixando 2–3 mm de plástico em volta.</div>
+  <div class="tip"><b>Para laminar sem descolar</b>Se cortar a folha inteira depois de laminar, a borda do papel fica exposta. Para borda selada: imprima, corte, coloque as fotos na bolsa com 4–5 mm entre elas, lamine e corte de novo deixando 2–3 mm de plástico em volta.</div>
 </aside>
 
 <style>
-.work{padding:18px max(2.5vw,14px) 40px;display:flex;flex-direction:column;gap:18px}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:14px;background:var(--panel);transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--acc);background:var(--acc2)}
-.dropbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
-.dropbar p{margin:0;color:var(--mute);font-size:14px}
-.strip{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 6px;scroll-snap-type:x proximity}
+.work{display:flex;flex-direction:column;gap:20px}
+.drop{border:1px dashed var(--linha-campo);padding:18px 20px;background:var(--superficie);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--texto);border-style:solid;background:var(--linha-suave)}
+.dropbar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+.dropbar p{margin:0;color:var(--texto-suave);font-size:14px;max-width:52ch}
+.strip{display:flex;gap:16px;overflow-x:auto;padding:16px 2px 6px;scroll-snap-type:x proximity}
 .card{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;width:max-content;max-width:220px}
-.thumb{height:120px;border-radius:6px;background:#ddd;cursor:grab;touch-action:none;display:block;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.thumb{height:120px;background:var(--linha-suave);cursor:grab;touch-action:none;display:block;box-shadow:0 0 0 1px #E7E3D8,0 8px 14px -10px rgba(74,62,14,.6)}
 .thumb:active{cursor:grabbing}
-.nm{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.nm{font-size:13px;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .ctl{display:flex;gap:4px;align-items:center}
-.ib{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;font-size:17px;line-height:1;padding:0}
-.ib:hover{border-color:var(--mute)}
-.qty{min-width:30px;text-align:center;font-weight:600;font-size:15px}
-.sample{font-size:13px;color:var(--mute);margin:4px 0 0}
-.mat{background-color:var(--mat);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-radius:16px;padding:clamp(16px,3vw,32px);display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;justify-content:center;min-height:380px}
-.sheet{display:flex;flex-direction:column;gap:8px;align-items:center}
-.sheet svg{display:block;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.08),0 12px 28px rgba(0,0,0,.35);height:auto}
-.sheet span{color:#e9f2ec;font-size:13px}
-.err{color:#fff;background:rgba(0,0,0,.25);padding:14px 18px;border-radius:10px;max-width:420px}
+.ib{width:40px;height:40px;border-radius:999px;border:1px solid var(--linha);background:var(--superficie);cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1;padding:0}
+.ib:hover{border-color:var(--texto)}
+.qty{min-width:28px;text-align:center;font:400 24px/1 var(--serif)}
+.sample{font-size:13px;color:var(--texto-suave);margin:6px 0 0}
+.mat{background:var(--manteiga);color:var(--em-manteiga);padding:clamp(24px,4vw,56px);display:flex;flex-wrap:wrap;gap:40px 36px;align-items:flex-start;justify-content:center;min-height:420px}
+.sheet{display:flex;flex-direction:column;gap:12px;align-items:center}
+.sheet svg{display:block;background:#fff;box-shadow:var(--sombra-quadro);height:auto}
+.sheet span{color:var(--em-manteiga-suave);font-size:13px}
+.err{color:var(--em-manteiga);max-width:420px;font:400 26px/1.15 var(--serif);text-align:center;align-self:center}
 </style>
 <section class="work">
   <div class="drop" id="drop">
@@ -148,19 +164,19 @@ select,input[type=number]{width:100%;min-height:44px;padding:8px 10px;border:1px
       <p>Arraste fotos para cá ou use o botão. Arraste dentro de cada miniatura para enquadrar; clique duas vezes para centralizar.</p>
       <div class="acts">
         <button class="btn" id="bClear" type="button">Limpar</button>
-        <label class="btn pri" style="margin:0;color:#fff">Adicionar fotos<input type="file" id="file" accept="image/*" multiple hidden></label>
+        <label class="btn mant" style="margin:0;font:500 16px/1 var(--sans)">Adicionar fotos<input type="file" id="file" accept="image/*" multiple hidden></label>
       </div>
     </div>
     <div class="strip" id="strip"></div>
-    <p class="sample" id="sampleNote">Fotos de exemplo, só para mostrar o encaixe. Elas saem quando você adiciona as suas.</p>
+    <p class="sample" id="sampleNote">Fotos de exemplo, só para mostrar o encaixe. Saem quando você adiciona as suas.</p>
   </div>
-  <div class="mat" id="mat" aria-label="Pré-visualização das folhas"></div>
+  <div class="mat" id="mat" aria-label="Prévia das folhas"></div>
 </section>
 </main>
 
 <style>
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17201b;color:#fff;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:9;max-width:calc(100vw - 24px);font-size:15px}
-.toast button{background:none;border:0;color:#ff8cbf;font-weight:700;cursor:pointer;min-height:36px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1E1C19;color:#FBFAF5;padding:12px 18px;border-radius:0;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100vw - 24px);font-size:15px}
+.toast button{background:none;border:0;color:#F3E6A0;font-family:var(--sans);text-decoration:underline;text-underline-offset:4px;font-weight:700;cursor:pointer;min-height:36px}
 </style>
 <div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button id="tbtn" type="button" hidden>Desfazer</button></div>
 
@@ -284,7 +300,7 @@ function doRender(){
   readS();L=layout();const mat=$('mat');
   if(L.err){mat.innerHTML=`<div class="err">A foto não cabe nesse papel com essa margem. Escolha um papel maior, diminua a margem ou a borda branca.</div>`;$('stat').textContent='';return}
   if(!photos.length){mat.innerHTML=`<div class="err">Adicione fotos para ver as folhas.</div>`;$('stat').textContent='';return}
-  const t=L.pages.length,scale=Math.min(1.25,Math.max(.6,(mat.clientWidth-80)/(t>1?2:1)/L.W/1.15));
+  const t=L.pages.length,cs=getComputedStyle(mat),inner=mat.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),per=t>1&&inner>=560?2:1,sw=Math.min(440,Math.max(220,(inner-(per-1)*36)/per-12)),scale=sw/(L.W*1.6);
   mat.innerHTML=L.pages.map((pg,i)=>`<div class="sheet">${pageSVG(pg,i,t).replace(`width="${pg.W}" height="${pg.H}"`,`width="${(pg.W*scale*1.6).toFixed(0)}" height="${(pg.H*scale*1.6).toFixed(0)}"`)}<span>Folha ${i+1} de ${t}</span></div>`).join('');
   $('stat').textContent=`${L.total} ${L.total>1?'fotos':'foto'} · ${t} ${t>1?'folhas':'folha'} · até ${L.n} por folha`;
   renderStrip();
